@@ -362,14 +362,6 @@ Contributions are welcome! Please follow these steps:
 4. Push to the branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
-## 📄 License
-
-This project is created for educational and demonstration purposes.
-
-## 👤 Author
-
-Created as a comprehensive solution for Digital KYC drop-off reduction.
-
 ## 🙏 Acknowledgments
 
 - Dataset provided in Excel format
@@ -382,14 +374,4 @@ Created as a comprehensive solution for Digital KYC drop-off reduction.
 
 **Note:** This is a simulation project. For production use, implement proper security measures, database integration, and authentication systems.
 
-## 📞 Support
-
-For issues or questions:
-1. Check the console output for error messages
-2. Ensure all dependencies are installed
-3. Verify Python version (3.8+)
-4. Check that all files are in the correct directory structure
-
----
-
-**Happy Analyzing! 🚀**
+**Created by Ankit Kumar**
