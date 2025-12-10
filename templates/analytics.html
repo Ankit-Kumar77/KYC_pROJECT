@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KYC Analytics Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .back-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+        
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .bottleneck {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .severity-high {
+            border-left-color: #e74c3c;
+            background: #ffe6e6;
+        }
+        
+        .severity-medium {
+            border-left-color: #f39c12;
+            background: #fff4e6;
+        }
+        
+        .iframe-container {
+            width: 100%;
+            height: 600px;
+            border: none;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        
+        .visualization-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab-button {
+            padding: 10px 20px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        
+        .tab-button.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 KYC Analytics Dashboard</h1>
+            <p>Comprehensive Analysis of Drop-Off & Conversion Patterns</p>
+            <a href="/" class="back-button">← Back to Dashboard</a>
+        </header>
+        
+        <div class="section">
+            <h2>📈 Stage-wise Analysis</h2>
+            <div id="stage-analysis-table" class="loading">Loading stage analysis...</div>
+        </div>
+        
+        <div class="section">
+            <h2>⚠️ Error Distribution</h2>
+            <div id="error-analysis-table" class="loading">Loading error analysis...</div>
+        </div>
+        
+        <div class="section">
+            <h2>🚨 Identified Bottlenecks</h2>
+            <div id="bottlenecks-list" class="loading">Loading bottlenecks...</div>
+        </div>
+        
+        <div class="section">
+            <h2>📊 Visual Analytics</h2>
+            <div class="visualization-tabs">
+                <button class="tab-button active" onclick="showVisualization('funnel')">Funnel Analysis</button>
+                <button class="tab-button" onclick="showVisualization('errors')">Error Distribution</button>
+                <button class="tab-button" onclick="showVisualization('correlation')">Time vs Failure</button>
+            </div>
+            <div id="visualization-container">
+                <iframe id="viz-iframe" class="iframe-container" src="/static/stage_funnel.html"></iframe>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        async function loadStageAnalysis() {
+            try {
+                const response = await fetch('/api/stage-analysis');
+                const data = await response.json();
+                
+                let tableHTML = '<table><thead><tr><th>Stage Name</th><th>Avg Failure %</th><th>Avg Time (s)</th><th>Avg Attempts</th><th>Customer Count</th></tr></thead><tbody>';
+                
+                for (const [stage, values] of Object.entries(data['Avg_Failure_%'])) {
+                    const avgFailure = data['Avg_Failure_%'][stage];
+                    const avgTime = data['Avg_Time_Sec'][stage];
+                    const avgAttempts = data['Avg_Attempts'][stage];
+                    const count = data['Customer_Count'][stage];
+                    
+                    tableHTML += `<tr>
+                        <td><strong>${stage}</strong></td>
+                        <td style="color: ${avgFailure > 30 ? '#e74c3c' : '#666'}">${avgFailure}%</td>
+                        <td style="color: ${avgTime > 30 ? '#e74c3c' : '#666'}">${avgTime}s</td>
+                        <td>${avgAttempts}</td>
+                        <td>${count}</td>
+                    </tr>`;
+                }
+                
+                tableHTML += '</tbody></table>';
+                document.getElementById('stage-analysis-table').innerHTML = tableHTML;
+            } catch (error) {
+                document.getElementById('stage-analysis-table').innerHTML = 
+                    '<div class="loading" style="color: #e74c3c;">Error loading stage analysis</div>';
+            }
+        }
+        
+        async function loadErrorAnalysis() {
+            try {
+                const response = await fetch('/api/error-analysis');
+                const data = await response.json();
+                
+                let tableHTML = '<table><thead><tr><th>Error</th><th>Count</th><th>Percentage</th><th>Avg Failure %</th><th>Avg Time (s)</th></tr></thead><tbody>';
+                
+                const errors = Object.keys(data['Count']).slice(0, 10); // Top 10 errors
+                
+                for (const error of errors) {
+                    const count = data['Count'][error];
+                    const percentage = data['Percentage'][error];
+                    const avgFailure = data['Avg_Failure_%'][error];
+                    const avgTime = data['Avg_Time_Sec'][error];
+                    
+                    tableHTML += `<tr>
+                        <td><strong>${error}</strong></td>
+                        <td>${count}</td>
+                        <td>${percentage}%</td>
+                        <td>${avgFailure}%</td>
+                        <td>${avgTime}s</td>
+                    </tr>`;
+                }
+                
+                tableHTML += '</tbody></table>';
+                document.getElementById('error-analysis-table').innerHTML = tableHTML;
+            } catch (error) {
+                document.getElementById('error-analysis-table').innerHTML = 
+                    '<div class="loading" style="color: #e74c3c;">Error loading error analysis</div>';
+            }
+        }
+        
+        async function loadBottlenecks() {
+            try {
+                const response = await fetch('/api/bottlenecks');
+                const bottlenecks = await response.json();
+                
+                if (bottlenecks.length === 0) {
+                    document.getElementById('bottlenecks-list').innerHTML = 
+                        '<p style="text-align: center; color: #2ecc71;">✓ No major bottlenecks identified!</p>';
+                    return;
+                }
+                
+                let html = '';
+                bottlenecks.forEach(bottleneck => {
+                    html += `<div class="bottleneck severity-${bottleneck.severity.toLowerCase()}">
+                        <strong>[${bottleneck.severity}] ${bottleneck.type}</strong><br>
+                        Stage: ${bottleneck.stage}<br>
+                        Value: ${bottleneck.value}
+                    </div>`;
+                });
+                
+                document.getElementById('bottlenecks-list').innerHTML = html;
+            } catch (error) {
+                document.getElementById('bottlenecks-list').innerHTML = 
+                    '<div class="loading" style="color: #e74c3c;">Error loading bottlenecks</div>';
+            }
+        }
+        
+        function showVisualization(type) {
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const iframe = document.getElementById('viz-iframe');
+            
+            switch(type) {
+                case 'funnel':
+                    iframe.src = '/static/stage_funnel.html';
+                    break;
+                case 'errors':
+                    iframe.src = '/static/error_distribution.html';
+                    break;
+                case 'correlation':
+                    iframe.src = '/static/time_failure_correlation.html';
+                    break;
+            }
+        }
+        
+        // Load all data on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStageAnalysis();
+            loadErrorAnalysis();
+            loadBottlenecks();
+        });
+    </script>
+</body>
+</html>

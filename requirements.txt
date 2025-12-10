@@ -1,0 +1,11 @@
+flask
+pandas
+numpy
+openpyxl
+matplotlib
+seaborn
+scikit-learn
+plotly
+flask-cors
+joblib
+python-dotenv
